@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capture the Magic: Mobile Photography Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6F61; /* Coral */
+            --secondary: #4EA8DE; /* Sky Blue */
+            --accent: #FFD166; /* Golden Yellow */
+            --bg-light: #F8F9FA;
+            --text-dark: #2B2D42;
+            --text-muted: #6C757D;
+            --card-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #E9ECEF;
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.4s ease;
+        }
+
+        /* Portrait Book Container simulating a mobile device */
+        .book-wrapper {
+            width: 100%;
+            max-width: 430px;
+            height: 100vh;
+            max-height: 880px;
+            background-color: var(--bg-light);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        @media (min-width: 450px) {
+            .book-wrapper {
+                border-radius: 32px;
+                height: 90vh;
+            }
+        }
+
+        /* Top Progress Bar */
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background-color: #E2E8F0;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 10;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.3s ease;
+        }
+
+        /* Fullscreen Button */
+        .fullscreen-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 20;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .fullscreen-btn:hover {
+            background-color: rgba(255, 255, 255, 1);
+            transform: scale(1.05);
+        }
+
+        /* Fullscreen Active Styles */
+        body.fullscreen-active {
+            background-color: #0F172A; /* Slate black backdrop in full screen */
+            padding: 0;
+            margin: 0;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        body.fullscreen-active .book-wrapper {
+            width: 100%;
+            height: 100vh;
+            max-height: 100vh;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        /* On Desktop/Tablet, cap the height of the fullscreen wrapper to prevent over-stretching */
+        @media (min-width: 450px) {
+            body.fullscreen-active .book-wrapper {
+                height: 85vh;
+                max-height: 800px; /* Keeps the pages visual layout tightly balanced */
+                border-radius: 24px;
+                box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            }
+        }
+
+        /* Pages Container */
+        .pages-container {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        /* Single Page Base Styling */
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 28px 24px 80px 24px;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: var(--transition);
+            pointer-events: none;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .page::-webkit-scrollbar {
+            display: none;
+        }
+
+        .page.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+        }
+
+        .page.previous {
+            opacity: 0;
+            transform: translateX(-100%);
+        }
+
+        /* Typography Styles */
+        .page-num {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1.2;
+            color: var(--text-dark);
+            margin-bottom: 16px;
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            line-height: 1.3;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+        }
+
+        p {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .bold-text {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        /* Interactive Card and Diagram Containers */
+        .illustration-container {
+            width: 100%;
+            background-color: #FFFFFF;
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: var(--card-shadow);
+            margin-top: 20px; /* Changed from auto to 20px to sit closer to text and reduce vertical gaps */
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .graphic-box {
+            width: 100%;
+            height: 220px;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Layers for toggling between SVG Diagrams and Photos */
+        .diagram-layer, .photo-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            border-radius: 12px;
+        }
+
+        .diagram-layer {
+            opacity: 1;
+            z-index: 2;
+        }
+
+        /* Photo Layer holding Bad / Good Split Screen */
+        .photo-layer {
+            opacity: 0;
+            z-index: 1;
+            display: flex;
+            gap: 8px;
+            background-color: #F8F9FA;
+        }
+
+        .comparison-item {
+            flex: 1;
+            position: relative;
+            height: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .comparison-item:hover {
+            transform: scale(1.02);
+            filter: brightness(1.05);
+        }
+
+        .comparison-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background-color: #CBD5E0;
+        }
+
+        /* Bad and Good Corner Badges */
+        .badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            z-index: 5;
+        }
+
+        .badge-bad {
+            background-color: #E53E3E;
+            color: white;
+        }
+
+        .badge-good {
+            background-color: #38A169;
+            color: white;
+        }
+
+        .comparison-label {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            background-color: rgba(0,0,0,0.6);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        /* Toggle View Switch Button */
+        .toggle-view-btn {
+            background-color: #F1F5F9;
+            color: var(--text-dark);
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .toggle-view-btn:hover {
+            background-color: #E2E8F0;
+            transform: scale(1.02);
+        }
+
+        .illustration-container.show-photo .toggle-view-btn {
+            background-color: var(--secondary);
+            color: #FFFFFF;
+        }
+
+        /* Interactive full-image modal popover */
+        .popover-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(15, 23, 42, 0.95);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .popover-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .popover-content {
+            width: 90%;
+            max-width: 380px;
+            aspect-ratio: 3 / 4;
+            background-color: #1A202C;
+            border-radius: 24px;
+            overflow: hidden;
+            position: relative;
+            transform: scale(0.6);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+
+        .popover-overlay.open .popover-content {
+            transform: scale(1);
+        }
+
+        /* Shrinking animation when closing */
+        .popover-overlay:not(.open) .popover-content {
+            transform: scale(0.6);
+        }
+
+        .popover-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .popover-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            color: #FFFFFF;
+            z-index: 10;
+        }
+
+        .popover-close {
+            margin-top: 24px;
+            color: #FFFFFF;
+            font-size: 0.9rem;
+            font-weight: 700;
+            background-color: rgba(255,255,255,0.15);
+            padding: 10px 24px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .popover-close:hover {
+            background-color: rgba(255,255,255,0.3);
+            transform: translateY(-1px);
+        }
+
+        /* SVG Grid lines */
+        .grid-line {
+            stroke: rgba(255, 255, 255, 0.6);
+            stroke-width: 1.5;
+            stroke-dasharray: 4;
+        }
+
+        .grid-dot {
+            fill: var(--accent);
+            r: 6;
+            filter: drop-shadow(0 0 4px rgba(0,0,0,0.5));
+        }
+
+        /* Tip Alert Card */
+        .tip-card {
+            background-color: #FFFDF5;
+            border-left: 4px solid var(--accent);
+            padding: 12px 16px;
+            border-radius: 0 12px 12px 0;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .tip-card-title {
+            font-weight: 800;
+            color: #B7791F;
+            margin-bottom: 4px;
+        }
+
+        /* Toggle state transitions */
+        .illustration-container.show-photo .diagram-layer {
+            opacity: 0;
+            z-index: 1;
+        }
+
+        .illustration-container.show-photo .photo-layer {
+            opacity: 1;
+            z-index: 2;
+        }
+
+        /* Bottom Navigation Controls */
+        .controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 72px;
+            background-color: #FFFFFF;
+            border-top: 1px solid #EDF2F7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            z-index: 10;
+        }
+
+        .btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .btn-prev {
+            color: var(--text-muted);
+        }
+
+        .btn-prev:hover {
+            color: var(--text-dark);
+            background-color: #F1F5F9;
+        }
+
+        .btn-next {
+            background-color: var(--primary);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(255, 111, 97, 0.3);
+        }
+
+        .btn-next:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(255, 111, 97, 0.4);
+        }
+
+        .page-indicator {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Cover Pages */
+        .cover-page {
+            background: linear-gradient(135deg, #FFF1F0 0%, #E8F5E9 100%);
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding-bottom: 24px;
+        }
+
+        .cover-badge {
+            background-color: var(--accent);
+            color: var(--text-dark);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .cover-title {
+            font-size: 2.6rem;
+            margin-bottom: 24px;
+            line-height: 1.1;
+        }
+
+        .cover-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            max-width: 280px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="book-wrapper">
+        <!-- Progress Bar -->
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- Fullscreen Button -->
+        <button class="fullscreen-btn" id="fullscreenBtn" onclick="toggleFullscreen()" title="Toggle Fullscreen">
+            <!-- SVG for Enter Fullscreen -->
+            <svg class="icon-enter" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+            </svg>
+            <!-- SVG for Exit Fullscreen -->
+            <svg class="icon-exit" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                <path d="M4 14h6v6m10-6h-6v6M4 10h6V4m10 6h-6V4"/>
+            </svg>
+        </button>
+
+        <!-- Book Pages Container -->
+        <div class="pages-container" id="pagesContainer">
+            
+            <!-- PAGE 1: COVER -->
+            <div class="page active cover-page">
+                <div class="cover-badge">Smartphone Magic</div>
+                <h1 class="cover-title">Capture<br><span style="color: var(--primary);">The Moment</span></h1>
+                <p class="cover-subtitle">Your beautiful guide to mastering mobile photography, one fun step at a time.</p>
+                <div class="illustration-container" style="background: none; box-shadow: none;">
+                    <div class="graphic-box" style="height: 180px;">
+                        <svg class="diagram-layer" viewBox="0 0 220 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="20" y="20" width="180" height="110" rx="16" fill="#2D3748" />
+                            <rect x="30" y="30" width="160" height="90" rx="8" fill="#4A5568" />
+                            <circle cx="110" cy="75" r="30" fill="#1A202C" />
+                            <circle cx="110" cy="75" r="22" fill="#2B6CB0" />
+                            <circle cx="102" cy="67" r="6" fill="#FFFFFF" opacity="0.4" />
+                            <path d="M175 40 L185 55 H165 Z" fill="var(--accent)" />
+                        </svg>
+                    </div>
+                </div>
+                <p style="font-size: 0.85rem; font-weight: 600; color: var(--primary); margin-top: 20px;">Tap Next to begin your journey!</p>
+            </div>
+
+            <!-- PAGE 2: INTRODUCTION -->
+            <div class="page">
+                <span class="page-num">01 / Introduction</span>
+                <h2>The Best Camera is in Your Pocket</h2>
+                <p>You don't need heavy, expensive gear to take stunning photographs. Your smartphone is a powerhouse of technology capable of capturing professional-grade stories.</p>
+                <p><span class="bold-text">Why mobile?</span> It's light, always with you, and lets you capture candid, authentic life as it unfolds around you. Let's learn how to unleash its full potential!</p>
+                
+                <div class="illustration-container">
+                    <div class="graphic-box">
+                        <div class="diagram-layer" style="background: linear-gradient(135deg, #E2F1FF 0%, #FFF5EC 100%);">
+                            <svg width="100%" height="100%" viewBox="0 0 300 220">
+                                <path d="M0,150 Q75,100 150,140 T300,110 L300,220 L0,220 Z" fill="#9AE6B4" />
+                                <circle cx="220" cy="60" r="24" fill="#F6AD55" />
+                                <rect x="85" y="30" width="130" height="160" rx="12" fill="none" stroke="#2D3748" stroke-width="4" />
+                                <clipPath id="phone-screen">
+                                    <rect x="87" y="32" width="126" height="156" rx="10" />
+                                </clipPath>
+                                <g clip-path="url(#phone-screen)">
+                                    <path d="M0,150 Q75,100 150,140 T300,110 L300,220 L0,220 Z" fill="#48BB78" />
+                                    <circle cx="220" cy="60" r="24" fill="#ED8936" />
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 3: CLEAN THE LENS -->
+            <div class="page">
+                <span class="page-num">02 / First Steps</span>
+                <h2>Wipe Your Lens!</h2>
+                <p>It sounds incredibly simple, but this is the <span class="bold-text">number one cause</span> of blurry, hazy, and glowy smartphone photos.</p>
+                <p>Before you snap any photo, give the camera glass a quick wipe with a soft cloth to sweep away fingerprint grease.</p>
+                
+                <div class="illustration-container">
+                    <div class="graphic-box">
+                        <div class="diagram-layer" style="background: #EDF2F7; display: flex; align-items: center; justify-content: center;">
+                            <svg width="100%" height="100%" viewBox="0 0 300 220">
+                                <circle cx="150" cy="110" r="50" fill="#2D3748" />
+                                <circle cx="150" cy="110" r="40" fill="#1A202C" />
+                                <path d="M110,70 C120,90 120,130 110,150" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" opacity="0.3" filter="blur(2px)" />
+                                <g transform="translate(180, 80)">
+                                    <path d="M0,5 L5,10 L0,15 L-5,10 Z" fill="var(--accent)" />
+                                    <path d="M10,-10 L12,-6 L16,-10 L12,-14 Z" fill="var(--accent)" />
+                                </g>
+                                <rect x="60" y="130" width="80" height="50" rx="6" fill="#90CDF4" opacity="0.8" transform="rotate(-15 60 130)" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 4: TAP TO FOCUS -->
+            <div class="page">
+                <span class="page-num">03 / Tech Basics</span>
+                <h2>Take Control: Tap to Focus</h2>
+                <p>Your camera tries its best to guess what you want to shoot, but it is not a mind reader! </p>
+                <p>Simply <span class="bold-text">tap the screen</span> directly over your primary subject. This tells the camera exactly where to focus, creating a beautifully sharp subject.</p>
+                
+                <div class="illustration-container">
+                    <div class="graphic-box">
+                        <div class="diagram-layer" style="background: #FFF5F5;">
+                            <svg width="100%" height="100%" viewBox="0 0 300 220">
+                                <circle cx="230" cy="110" r="30" fill="#FEB2B2" opacity="0.5" filter="blur(4px)" />
+                                <g transform="translate(100, 110)">
+                                    <circle cx="0" cy="0" r="25" fill="#FC8181" />
+                                    <circle cx="0" cy="0" r="10" fill="#F6AD55" />
+                                </g>
+                                <g transform="translate(100, 110)">
+                                    <rect x="-35" y="-35" width="70" height="70" fill="none" stroke="var(--accent)" stroke-width="2" />
+                                    <line x1="-35" y1="0" x2="-25" y2="0" stroke="var(--accent)" stroke-width="2" />
+                                    <line x1="25" y1="0" x2="35" y2="0" stroke="var(--accent)" stroke-width="2" />
+                                    <line x1="0" y1="-35" x2="0" y2="-25" stroke="var(--accent)" stroke-width="2" />
+                                    <line x1="0" y1="25" x2="0" y2="35" stroke="var(--accent)" stroke-width="2" />
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 5: EXPOSURE SLIDER -->
+            <div class="page">
+                <span class="page-num">04 / Lighting Basics</span>
+                <h2>Tame the Light</h2>
+                <p>Do your photos sometimes look way too bright (overexposed) or incredibly dark (underexposed)?</p>
+                <p>After tapping to focus, slide your finger <span class="bold-text">up or down</span> on the screen next to the sun icon to manually brighten or darken your shot in real time.</p>
+                
+                <div class="illustration-container">
+                    <div class="graphic-box">
+                        <div class="diagram-layer" style="background: #333333;">
+                            <svg width="100%" height="100%" viewBox="0 0 300 220">
+                                <circle cx="150" cy="110" r="40" fill="#E2E8F0" />
+                                <rect x="220" y="50" width="2" height="120" fill="#FFFFFF" opacity="0.5" />
+                                <circle cx="220" cy="90" r="12" fill="var(--accent)" />
+                                <path d="M216,90 L224,90 M220,86 L220,94" stroke="#2D3748" stroke-width="2" />
+                                <path d="M235,120 L223,98 L218,103 Z" fill="#FFFFFF" opacity="0.8" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 6: THE RULE OF THIRDS -->
+            <div class="page">
+                <span class="page-num">05 / Composition</span>
+                <h2>The Rule of Thirds</h2>
+                <p>Avoid placing your main subject directly in the center. Break your frame into a 3x3 grid instead.</p>
+                <p>Place elements along the <span class="bold-text">grid lines</span> or where they <span class="bold-text">intersect</span> for a much more balanced and dynamic image.</p>
+                
+                <div class="illustration-container">
+                    <div class="graphic-box">
+                        <div class="diagram-layer" style="background: #EBF8FF;">
+                            <svg width="100%" height="100%" viewBox="0 0 300 220">
+                                <path d="M0,170 Q80,130 180,160 T300,140 L300,220 L0,220 Z" fill="#4FD1C5" />
+                                <g transform="translate(100, 160)">
+                                    <rect x="-4" y="-40" width="8" height="40" fill="#718096" />
+                                    <circle cx="0" cy="-45" r="20" fill="#38B2AC" />
+                                </g>
+                                <line x1="100" y1="0" x2="100" y2="220" class="grid-line" />
+                                <line x1="200" y1="0" x2="200" y2="220" class="grid-line" />
+                                <line x1="0" y1="73" x2="300" y2="73" class="grid-line" />
+                                <line x1="0" y1="146" x2="300" y2="146" class="grid-line" />
+                                <circle cx="100" cy="146" class="grid-dot" />
+                            </svg>
+                        </div>
+                        <div class="photo-layer">
+                            <div class="comparison-item">
+                                <img class="comparison-img" src="https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?w=300&auto=format&fit=crop&q=80" alt="Boring centered tree photo">
+                                <span class="badge badge-bad">✗</span>
+                                <span class="comparison-label">Centered</span>
+                            </div>
+                            <div class="comparison-item">
+                                <img class="comparison-img" src="https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=300&auto=format&fit=crop&q=80" alt="Beautiful off-center tree photo complying with the rule of thirds">
+                                <span class="badge badge-good">✓</span>
+                                <span class="comparison-label">Thirds Line</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="toggle-view-btn" onclick="toggleView(this)">
+                        <span class="icon">📷</span> <span class="text">Show Example Photos</span>
+                    </button>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-card-title">How to Activate</div>
+                    Go to your phone's system Camera Settings and toggle the "Grid" helper switch on forever!
+                </div>
+            </div>
+
+            <!-- PAGE 7: LEADING LINES -->
+            <div class="page">
+                <span class="page-num">06 / Composition</span>
+                <h2>Follow the Lines</h2>
+                <p>Use lines present in the world to naturally guide the viewer's eyes straight into your photograph.</p>
+                <p>Roads, fences, and pathways act as <span class="bold-text">leading lines</span> pointing directly toward your primary subject.</p>
+                
+                <div class="illustration-container">
+                    <div class="graphic-box">
+                        <div class="diagram-layer" style="background: #F7FAFC;">
+                            <svg width="100%" height="100%" viewBox="0 0 300 220">
+                                <path d="M20,220 L140,90 L160,90 L280,220 Z" fill="#718096" />
+                                <path d="M150,220 L150,90" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="10 8" />
+                                <circle cx="150" cy="80" r="8" fill="var(--primary)" />
+                                <path d="M0,90 L80,50 L150,90 L230,40 L300,90" fill="none" stroke="#E2E8F0" stroke-width="4" />
+                            </svg>
+                        </div>
+                        <div class="photo-layer">
+                            <div class="comparison-item">
+                                <img class="comparison-img" src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=300&auto=format&fit=crop&q=80" alt="Camera perspective completely blocked with no guiding lines">
+                                <span class="badge badge-bad">✗</span>
+                                <span class="comparison-label">Blocked View</span>
+                            </div>
+                            <div class="comparison-item">
+                                <img class="comparison-img" src="https://images.unsplash.com/photo-1470240731273-7821a6eeb6bd?w=300&auto=format&fit=crop&q=80" alt="Scenic boardwalk pathway serving as leading lines guiding the eye">
+                                <span class="badge badge-good">✓</span>
+                                <span class="comparison-label">Leading Lines</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="toggle-view-btn" onclick="toggleView(this)">
+                        <span class="icon">📷</span> <span class="text">Show Example Photos</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PAGE 8: NATURAL FRAMING -->
+            <div class="page">
+                <span class="page-num">07 / Composition</span>
+                <h2>Frame Within a Frame</h2>
+                <p>Look around you for creative "natural frames" to surround your primary subject.</p>
+                <p>Shooting through doorways, windows, or stone arches adds depth, scale, and focus to simple snapshots.</p>
+                
+                <div class="illustration-container">
+                    <div class="graphic-box">
+                        <div class="diagram-layer" style="background: #EDF2F7;">
+                            <svg width="100%" height="100%" viewBox="0 0 300 220">
+                                <path d="M50,150 L150,80 L250,150 Z" fill="#CBD5E0" />
+                                <circle cx="150" cy="70" r="12" fill="var(--accent)" />
+                                <rect x="0" y="0" width="300" height="220" fill="none" stroke="#2D3748" stroke-width="40" />
+                                <path d="M40,220 L40,110 Q150,20 260,110 L260,220 Z" fill="none" stroke="#2D3748" stroke-width="10" />
+                            </svg>
+                        </div>
+                        <div class="photo-layer">
+                            <div class="comparison-item">
+                                <img class="comparison-img" src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=300&auto=format&fit=crop&q=80" alt="Wide open distracting street photo with a cluttered frame">
+                                <span class="badge badge-bad">✗</span>
+                                <span class="comparison-label">Open / Cluttered</span>
+                            </div>
+                            <div class="comparison-item">
+                                <img class="comparison-img" src="https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=300&auto=format&fit=crop&q=80" alt="Perfect natural framing looking out of a dark cave towards the beach">
+                                <span class="badge badge-good">✓</span>
+                                <span class="comparison-label">Natural Frame</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="toggle-view-btn" onclick="toggleView(this)">
+                        <span class="icon">📷</span> <span class="text">Show Example Photos</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PAGE 9: PORTRAIT MODE MAGIC -->
+            <div class="page">
+                <span class="page-num">08 / Mobile Tech</span>
+                <h2>Unlocking Portrait Mode</h2>
+                <p>Modern mobile phones simulate the gorgeous, blurry background of high-end DSLR cameras using digital depth algorithms.</p>
+                <p>Use <span class="bold-text">Portrait Mode</span> for people or pets to stand out cleanly from cluttered backdrops.</p>
+                
+                <div class="illustration-container">
+                    <div class="graphic-box">
+                        <div class="diagram-layer" style="background: #EDF2F7;">
+                            <svg width="100%" height="100%" viewBox="0 0 300 220">
+                                <g filter="blur(8px)">
+                                    <circle cx="80" cy="90" r="40" fill="#4FD1C5" opacity="0.6" />
+                                    <circle cx="220" cy="120" r="50" fill="#F6AD55" opacity="0.6" />
+                                </g>
+                                <g transform="translate(150, 120)">
+                                    <circle cx="0" cy="-30" r="22" fill="#2D3748" />
+                                    <path d="M-30,40 C-30,10 -15,0 0,0 C15,0 30,10 30,40 Z" fill="#2D3748" />
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="photo-layer">
+                            <div class="comparison-item">
+                                <img class="comparison-img" src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=300&auto=format&fit=crop&q=80" alt="Distracting busy street background that ruins focus">
+                                <span class="badge badge-bad">✗</span>
+                                <span class="comparison-label">Cluttered Backdrop</span>
+                            </div>
+                            <div class="comparison-item">
+                                <img class="comparison-img" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&auto=format&fit=crop&q=80" alt="Stunning portrait showing beautiful soft depth background blur">
+                                <span class="badge badge-good">✓</span>
+                                <span class="comparison-label">Creamy Blur</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="toggle-view-btn" onclick="toggleView(this)">
+                        <span class="icon">📷</span> <span class="text">Show Example Photos</span>
+                    </button>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-card-title">How to Activate</div>
+                    Open your Camera app and swipe the mode menu bar right next to "Photo" to select <span class="bold-text">Portrait Mode</span>.
+                </div>
+            </div>
+
+            <!-- PAGE 10: OPTICAL VS DIGITAL ZOOM -->
+            <div class="page">
+                <span class="page-num">09 / Mobile Tips</span>
+                <h2>Zoom With Your Feet</h2>
+                <p>Avoid pinching your screen to zoom in unless your phone has dedicated optical telephoto lenses.</p>
+                <p>Pinching performs <span class="bold-text">Digital Zoom</span>, which simply crops your image, leaving it pixelated and blurry.</p>
+                
+                <div class="illustration-container">
+                    <div class="graphic-box">
+                        <div class="diagram-layer" style="background: #FFF5F5;">
+                            <svg width="100%" height="100%" viewBox="0 0 300 220">
+                                <rect x="50" y="70" width="60" height="60" fill="#FEB2B2" stroke="#FC8181" stroke-width="4" stroke-dasharray="2 4" />
+                                <text x="80" y="105" fill="#C53030" font-weight="bold" font-size="12" text-anchor="middle">Pixelated</text>
+                                <circle cx="210" cy="100" r="30" fill="#48BB78" />
+                                <text x="210" y="104" fill="#FFFFFF" font-weight="bold" font-size="12" text-anchor="middle">Sharp!</text>
+                            </svg>
+                        </div>
+                        <div class="photo-layer">
+                            <div class="comparison-item">
+                                <!-- Styled using explicit CSS blur and pixelated properties to show clear bad-zoom context -->
+                                <img class="comparison-img" style="filter: blur(2px) contrast(1.15);" src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=300&auto=format&fit=crop&q=80" alt="Blurry pixelated crop of zoom lens">
+                                <span class="badge badge-bad">✗</span>
+                                <span class="comparison-label">Digital Pinch</span>
+                            </div>
+                            <div class="comparison-item">
+                                <img class="comparison-img" src="https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=300&auto=format&fit=crop&q=80" alt="Beautiful crisp telephoto zoom detail">
+                                <span class="badge badge-good">✓</span>
+                                <span class="comparison-label">Optical Zoom</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="toggle-view-btn" onclick="toggleView(this)">
+                        <span class="icon">📷</span> <span class="text">Show Example Photos</span>
+                    </button>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-card-title">How to Activate</div>
+                    Tap the tiny zoom circles directly on your screen (like <span class="bold-text">.5x, 1x, 2x, or 3x</span>) instead of pinching the view with your fingers.
+                </div>
+            </div>
+
+            <!-- PAGE 11: GET LOW -->
+            <div class="page">
+                <span class="page-num">10 / Creative Tricks</span>
+                <h2>Flip Your Perspective</h2>
+                <p>Most photos are taken from chest-high eye levels. For extraordinary photos, try shifting your perspective completely.</p>
+                <p><span class="bold-text">Try this trick:</span> Flip your phone upside down so the camera lenses sit near the dirt. This yields an epic, heroic angle!</p>
+                
+                <div class="illustration-container">
+                    <div class="graphic-box">
+                        <div class="diagram-layer" style="background: #F7FAFC;">
+                            <svg width="100%" height="100%" viewBox="0 0 300 220">
+                                <line x1="0" y1="180" x2="300" y2="180" stroke="#718096" stroke-width="4" />
+                                <rect x="110" y="70" width="80" height="120" rx="8" fill="#2D3748" />
+                                <rect x="115" y="80" width="70" height="95" rx="4" fill="#4A5568" />
+                                <circle cx="135" cy="182" r="4" fill="#1A202C" />
+                                <circle cx="150" cy="182" r="4" fill="#1A202C" />
+                                <circle cx="165" cy="182" r="4" fill="#1A202C" />
+                            </svg>
+                        </div>
+                        <div class="photo-layer">
+                            <div class="comparison-item">
+                                <img class="comparison-img" src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=300&auto=format&fit=crop&q=80" alt="Standard flat eye-level snapshot of a tall skyscraper">
+                                <span class="badge badge-bad">✗</span>
+                                <span class="comparison-label">Chest Level</span>
+                            </div>
+                            <div class="comparison-item">
+                                <img class="comparison-img" src="https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=300&auto=format&fit=crop&q=80" alt="Worms eye perspective looking low up at towering trees and sunrays">
+                                <span class="badge badge-good">✓</span>
+                                <span class="comparison-label">Ground Level</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="toggle-view-btn" onclick="toggleView(this)">
+                        <span class="icon">📷</span> <span class="text">Show Example Photos</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PAGE 12: GOLDEN HOUR -->
+            <div class="page">
+                <span class="page-num">11 / Lighting Basics</span>
+                <h2>Chasing Golden Hour</h2>
+                <p>Harsh midday sun creates dark shadows and overly bright spots.</p>
+                <p>The sweet spot for lighting is <span class="bold-text">Golden Hour</span>—the last hour before sunset. The low sun creates warm, soft, cinematic light.</p>
+                
+                <div class="illustration-container">
+                    <div class="graphic-box">
+                        <div class="diagram-layer" style="background: linear-gradient(180deg, #F6AD55 0%, #ED8936 100%);">
+                            <svg width="100%" height="100%" viewBox="0 0 300 220">
+                                <circle cx="150" cy="150" r="50" fill="#FFF0D4" />
+                                <path d="M0,170 C100,150 200,190 300,160 L300,220 L0,220 Z" fill="#2D3748" opacity="0.9" />
+                            </svg>
+                        </div>
+                        <div class="photo-layer">
+                            <div class="comparison-item">
+                                <img class="comparison-img" src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=300&auto=format&fit=crop&q=80" alt="Washed out, overexposed white mountain rocks under direct midday sunlight">
+                                <span class="badge badge-bad">✗</span>
+                                <span class="comparison-label">Midday glare</span>
+                            </div>
+                            <div class="comparison-item">
+                                <img class="comparison-img" src="https://images.unsplash.com/photo-1503803548695-c2a7b4a5b875?w=300&auto=format&fit=crop&q=80" alt="Stunning warm sunset over the ocean during golden hour">
+                                <span class="badge badge-good">✓</span>
+                                <span class="comparison-label">Golden Sun</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="toggle-view-btn" onclick="toggleView(this)">
+                        <span class="icon">📷</span> <span class="text">Show Example Photos</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PAGE 13: STEADY HANDS -->
+            <div class="page">
+                <span class="page-num">12 / Sharpness</span>
+                <h2>Keep it Steady</h2>
+                <p>Your camera needs stillness to capture details cleanly, especially when taking photos in darker settings.</p>
+                <p>To reduce motion blur, tuck your elbows tight against your ribs, hold your device with both hands, and press the shutter button gently.</p>
+                
+                <div class="illustration-container">
+                    <div class="graphic-box">
+                        <div class="diagram-layer" style="background: #EDF2F7;">
+                            <svg width="100%" height="100%" viewBox="0 0 300 220">
+                                <line x1="150" y1="110" x2="100" y2="200" stroke="#4A5568" stroke-width="4" />
+                                <line x1="150" y1="110" x2="200" y2="200" stroke="#4A5568" stroke-width="4" />
+                                <line x1="150" y1="110" x2="150" y2="200" stroke="#2D3748" stroke-width="3" />
+                                <rect x="120" y="90" width="60" height="20" rx="4" fill="#2D3748" />
+                                <rect x="135" y="50" width="30" height="50" rx="4" fill="var(--primary)" />
+                            </svg>
+                        </div>
+                        <div class="photo-layer">
+                            <div class="comparison-item">
+                                <img class="comparison-img" src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=300&auto=format&fit=crop&q=80" alt="Unfocused shaky camera blur trails at night">
+                                <span class="badge badge-bad">✗</span>
+                                <span class="comparison-label">Shaky Hand</span>
+                            </div>
+                            <div class="comparison-item">
+                                <img class="comparison-img" src="https://images.unsplash.com/photo-1475113548554-5a36f1f523d6?w=300&auto=format&fit=crop&q=80" alt="Pin-sharp clear landscape photo captured with absolute hand stillness">
+                                <span class="badge badge-good">✓</span>
+                                <span class="comparison-label">Sharp Shot</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="toggle-view-btn" onclick="toggleView(this)">
+                        <span class="icon">📷</span> <span class="text">Show Example Photos</span>
+                    </button>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-card-title">How to Activate</div>
+                    Squeeze either of your phone's physical side volume up/down buttons to trigger the camera shutter without rocking the phone.
+                </div>
+            </div>
+
+            <!-- PAGE 14: SIMPLE EDITING -->
+            <div class="page">
+                <span class="page-num">13 / Post-Process</span>
+                <h2>The Final Touch</h2>
+                <p>A little bit of post-processing goes a long way. Avoid heavy, unnatural filters that mask detail.</p>
+                <p>Instead, use simple sliders to brighten up dark shadows and add a tiny touch of warmth to skin tones.</p>
+                
+                <div class="illustration-container">
+                    <div class="graphic-box">
+                        <div class="diagram-layer" style="background: #EDF2F7;">
+                            <svg width="100%" height="100%" viewBox="0 0 300 220">
+                                <rect x="10" y="30" width="135" height="160" fill="#4A5568" rx="8" />
+                                <text x="75" y="115" fill="#FFFFFF" text-anchor="middle">Unedited</text>
+                                <rect x="155" y="30" width="135" height="160" fill="var(--secondary)" rx="8" />
+                                <text x="222" y="115" fill="#FFFFFF" text-anchor="middle" font-weight="bold">Edited ✨</text>
+                            </svg>
+                        </div>
+                        <div class="photo-layer">
+                            <!-- Utilizing CSS Filters directly over identical images to simulate raw flat colors vs dynamic adjustments -->
+                            <div class="comparison-item">
+                                <img class="comparison-img" style="filter: saturate(0.4) brightness(0.8) contrast(0.85);" src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=300&auto=format&fit=crop&q=80" alt="Flat, unedited washed-out raw forest lighting">
+                                <span class="badge badge-bad">✗</span>
+                                <span class="comparison-label">Flat Raw</span>
+                            </div>
+                            <div class="comparison-item">
+                                <img class="comparison-img" style="filter: saturate(1.15) contrast(1.1) brightness(1.05);" src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=300&auto=format&fit=crop&q=80" alt="Beautiful bright forest with rich saturation and warm contrast sliders applied">
+                                <span class="badge badge-good">✓</span>
+                                <span class="comparison-label">Balanced Color</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="toggle-view-btn" onclick="toggleView(this)">
+                        <span class="icon">📷</span> <span class="text">Show Example Photos</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PAGE 15: CONCLUSION -->
+            <div class="page cover-page" style="background: linear-gradient(135deg, #FFFDF5 0%, #E2F1FF 100%);">
+                <div class="cover-badge" style="background-color: var(--primary); color: white;">You're Ready!</div>
+                <h1 style="font-size: 2.2rem; margin-bottom: 16px;">Go Tell Your Story</h1>
+                <p style="margin-bottom: 24px;">The absolute best way to improve your smartphone photography is simple: <span class="bold-text">practice every single day.</span></p>
+                <p>Keep your eyes open, play with perspectives, seek beautiful lighting, and capture things that bring you joy.</p>
+                
+                <div class="illustration-container" style="background: none; box-shadow: none; margin-top: 20px;">
+                    <button class="btn btn-next" onclick="resetBook()" style="margin: 0 auto; background-color: var(--text-dark); box-shadow: none;">Start Over</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Navigation Controls -->
+        <div class="controls">
+            <button class="btn btn-prev" id="prevBtn" onclick="prevPage()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                Back
+            </button>
+            <div class="page-indicator" id="pageIndicator">1 / 15</div>
+            <button class="btn btn-next" id="nextBtn" onclick="nextPage()">
+                Next
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Smooth expanding image popover layout modal -->
+    <div class="popover-overlay" id="popoverOverlay" onclick="closePopover()">
+        <div class="popover-content" onclick="event.stopPropagation()">
+            <span class="popover-badge" id="popoverLabelBadge">Good View ✓</span>
+            <img class="popover-img" id="popoverImg" src="" alt="Expanded View">
+        </div>
+        <button class="popover-close" onclick="closePopover()">Close View</button>
+    </div>
+
+    <script>
+        const pages = document.querySelectorAll('.page');
+        const progressBar = document.getElementById('progressBar');
+        const pageIndicator = document.getElementById('pageIndicator');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        
+        const popoverOverlay = document.getElementById('popoverOverlay');
+        const popoverImg = document.getElementById('popoverImg');
+        const popoverLabelBadge = document.getElementById('popoverLabelBadge');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        
+        let currentPageIndex = 0;
+
+        function updateBook() {
+            pages.forEach((page, index) => {
+                page.classList.remove('active', 'previous');
+                if (index === currentPageIndex) {
+                    page.classList.add('active');
+                } else if (index < currentPageIndex) {
+                    page.classList.add('previous');
+                }
+            });
+
+            // Update Progress Bar
+            const progressPercent = (currentPageIndex / (pages.length - 1)) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Update Page Number Display
+            pageIndicator.textContent = `${currentPageIndex + 1} / ${pages.length}`;
+
+            // Handle Buttons State
+            if (currentPageIndex === 0) {
+                prevBtn.style.opacity = '0.3';
+                prevBtn.style.pointerEvents = 'none';
+            } else {
+                prevBtn.style.opacity = '1';
+                prevBtn.style.pointerEvents = 'auto';
+            }
+
+            if (currentPageIndex === pages.length - 1) {
+                nextBtn.style.visibility = 'hidden';
+            } else {
+                nextBtn.style.visibility = 'visible';
+            }
+        }
+
+        function nextPage() {
+            if (currentPageIndex < pages.length - 1) {
+                currentPageIndex++;
+                updateBook();
+            }
+        }
+
+        function prevPage() {
+            if (currentPageIndex > 0) {
+                currentPageIndex--;
+                updateBook();
+            }
+        }
+
+        function resetBook() {
+            // Reset all toggles back to diagrams
+            document.querySelectorAll('.illustration-container').forEach(container => {
+                container.classList.remove('show-photo');
+                const btn = container.querySelector('.toggle-view-btn');
+                if (btn) {
+                    btn.querySelector('.text').textContent = 'Show Example Photos';
+                    btn.querySelector('.icon').textContent = '📷';
+                }
+            });
+            currentPageIndex = 0;
+            updateBook();
+        }
+
+        function toggleView(button) {
+            const container = button.closest('.illustration-container');
+            const isPhotoShown = container.classList.toggle('show-photo');
+            
+            const textSpan = button.querySelector('.text');
+            const iconSpan = button.querySelector('.icon');
+            
+            if (isPhotoShown) {
+                textSpan.textContent = 'Show Diagram';
+                iconSpan.textContent = '📐';
+            } else {
+                textSpan.textContent = 'Show Example Photos';
+                iconSpan.textContent = '📷';
+            }
+        }
+
+        // Cross-browser Fullscreen toggler logic
+        function toggleFullscreen() {
+            if (!document.fullscreenElement && 
+                !document.webkitFullscreenElement && 
+                !document.mozFullScreenElement && 
+                !document.msFullscreenElement) {
+                
+                const docEl = document.documentElement;
+                if (docEl.requestFullscreen) {
+                    docEl.requestFullscreen();
+                } else if (docEl.webkitRequestFullscreen) { /* Safari support */
+                    docEl.webkitRequestFullscreen();
+                } else if (docEl.mozRequestFullScreen) { /* Firefox support */
+                    docEl.mozRequestFullScreen();
+                } else if (docEl.msRequestFullscreen) { /* IE support */
+                    docEl.msRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.mozCancelFullScreen) {
+                    document.mozCancelFullScreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+            }
+        }
+
+        // Fullscreen state listener changes icon layout and viewport formatting
+        function handleFullscreenChange() {
+            const isFullscreen = document.fullscreenElement || 
+                                 document.webkitFullscreenElement || 
+                                 document.mozFullScreenElement || 
+                                 document.msFullscreenElement;
+
+            if (isFullscreen) {
+                document.body.classList.add('fullscreen-active');
+                fullscreenBtn.querySelector('.icon-enter').style.display = 'none';
+                fullscreenBtn.querySelector('.icon-exit').style.display = 'block';
+            } else {
+                document.body.classList.remove('fullscreen-active');
+                fullscreenBtn.querySelector('.icon-enter').style.display = 'block';
+                fullscreenBtn.querySelector('.icon-exit').style.display = 'none';
+            }
+        }
+
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+        document.addEventListener('mozfullscreenchange', handleFullscreenChange);
+        document.addEventListener('MSFullscreenChange', handleFullscreenChange);
+
+        // Popover expanding animation logic
+        document.querySelectorAll('.comparison-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                const img = item.querySelector('.comparison-img');
+                const isGood = item.querySelector('.badge').classList.contains('badge-good');
+                const labelText = item.querySelector('.comparison-label').textContent;
+                
+                // Track cursor/touch coordinates to map expansion origin dynamically
+                const rect = item.getBoundingClientRect();
+                const originX = rect.left + rect.width / 2;
+                const originY = rect.top + rect.height / 2;
+                popoverOverlay.style.transformOrigin = `${originX}px ${originY}px`;
+                
+                popoverImg.src = img.src;
+                popoverImg.alt = img.alt;
+                
+                // Dynamic style assignment to Popover badges
+                if (isGood) {
+                    popoverLabelBadge.textContent = `${labelText} ✓`;
+                    popoverLabelBadge.style.backgroundColor = '#38A169';
+                } else {
+                    popoverLabelBadge.textContent = `${labelText} ✗`;
+                    popoverLabelBadge.style.backgroundColor = '#E53E3E';
+                }
+                
+                // Sync specific image filters (for page 14's simulated unedited vs edited comparison)
+                if (img.style.filter) {
+                    popoverImg.style.filter = img.style.filter;
+                } else {
+                    popoverImg.style.filter = 'none';
+                }
+                
+                popoverOverlay.classList.add('open');
+            });
+        });
+
+        function closePopover() {
+            popoverOverlay.classList.remove('open');
+        }
+
+        // Key-press support (Left/Right Arrows, Escape to close popover)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closePopover();
+            if (popoverOverlay.classList.contains('open')) return; // Ignore page turning while looking at popover
+            if (e.key === 'ArrowRight') nextPage();
+            if (e.key === 'ArrowLeft') prevPage();
+        });
+
+        // Initialize Book
+        updateBook();
+    </script>
+</body>
+</html>
